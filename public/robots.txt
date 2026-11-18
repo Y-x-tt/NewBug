@@ -1,0 +1,7 @@
+# NewBug — Digital Solutions Agency
+# Replace https://newbug.dev with your real domain before deploying.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://newbug.dev/sitemap.xml

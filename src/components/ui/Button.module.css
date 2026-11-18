@@ -1,0 +1,105 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--duration-fast) ease,
+    color var(--duration-fast) ease, border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease, transform var(--duration-fast) ease;
+  position: relative;
+  isolation: isolate;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Sizes */
+.sm {
+  padding: 0.5rem 0.875rem;
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-md);
+}
+.md {
+  padding: 0.75rem 1.25rem;
+  font-size: var(--fs-sm);
+}
+.lg {
+  padding: 0.95rem 1.75rem;
+  font-size: var(--fs-base);
+  border-radius: var(--radius-lg);
+}
+
+/* Variants */
+.primary {
+  background: var(--gradient-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
+}
+.primary:hover {
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.45);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+.primary:active {
+  transform: translateY(0);
+}
+
+.secondary {
+  background: rgba(244, 246, 255, 0.08);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.secondary:hover {
+  background: rgba(244, 246, 255, 0.14);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.outline {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.outline:hover {
+  background: rgba(244, 246, 255, 0.05);
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+  padding-inline: var(--space-3);
+}
+.ghost:hover {
+  color: var(--color-text);
+  background: rgba(244, 246, 255, 0.05);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
