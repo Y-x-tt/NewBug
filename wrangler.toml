@@ -1,0 +1,8 @@
+name = "newbug"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = "dist"
+
+# Optional KV binding for storing inquiries:
+# [[kv_namespaces]]
+# binding = "INQUIRIES_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
