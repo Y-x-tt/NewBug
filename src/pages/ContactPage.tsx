@@ -930,39 +930,39 @@ export const ContactPage: React.FC = () => {
                   role="status"
                   aria-live="polite"
                 >
-                  <div className="receipt-glow" aria-hidden="true" />
-                  <div className="receipt-badge">
-                    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                      <path
-                        d="M9 18.5L15 24.5L27 12"
-                        stroke="currentColor"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-
-                  <span className="receipt-eyebrow">
-                    {tr({ ar: 'تم استلام طلبك بنجاح', en: 'Project Request Received' })}
-                  </span>
-
-                  <h2 className="receipt-title">
-                    {tr({
-                      ar: `شكرًا يا ${receipt?.firstName || ''}!`,
-                      en: `You’re all set, ${receipt?.firstName || 'there'}!`,
-                    })}
-                  </h2>
-
-                  <p className="receipt-subtitle">
-                    {tr({
-                      ar: 'وصلتنا تفاصيل مشروعك وهنراجعها بدقة ونرد عليك بتصور فني وعرض سعر واضح عبر البريد الإلكتروني أو واتساب.',
-                      en: 'Your brief is in. We’ll review your scope carefully and follow up with a grounded plan and quote via email or WhatsApp.',
-                    })}
-                  </p>
-
                   {receipt && (
                     <>
+                      <div className="receipt-glow" aria-hidden="true" />
+                      <div className="receipt-badge">
+                        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                          <path
+                            d="M9 18.5L15 24.5L27 12"
+                            stroke="currentColor"
+                            strokeWidth="3.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+
+                      <span className="receipt-eyebrow">
+                        {tr({ ar: 'تم استلام طلبك بنجاح', en: 'Project Request Received' })}
+                      </span>
+
+                      <h2 className="receipt-title">
+                        {tr({
+                          ar: `شكرًا يا ${receipt.firstName}!`,
+                          en: `You’re all set, ${receipt.firstName}!`,
+                        })}
+                      </h2>
+
+                      <p className="receipt-subtitle">
+                        {tr({
+                          ar: 'وصلتنا تفاصيل مشروعك وهنراجعها بدقة ونرد عليك بتصور فني وعرض سعر واضح عبر البريد الإلكتروني أو واتساب.',
+                          en: 'Your brief is in. We’ll review your scope carefully and follow up with a grounded plan and quote via email or WhatsApp.',
+                        })}
+                      </p>
+
                       <div className="receipt-ref-box">
                         <div>
                           <span className="receipt-ref-label">
@@ -986,30 +986,30 @@ export const ContactPage: React.FC = () => {
                         <span className="receipt-chip mono">{receipt.currency}</span>
                         <span className="receipt-chip">{receipt.country}</span>
                       </div>
+
+                      <div className="receipt-actions">
+                        {waUrl && (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-primary"
+                          >
+                            <MessageCircle size={16} aria-hidden="true" />
+                            <span>{tr({ ar: 'كمّل محادثة واتساب', en: 'Follow up on WhatsApp' })}</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={handleReset}
+                        >
+                          <RotateCcw size={15} aria-hidden="true" />
+                          <span>{tr({ ar: 'إرسال طلب جديد', en: 'Send another brief' })}</span>
+                        </button>
+                      </div>
                     </>
                   )}
-
-                  <div className="receipt-actions">
-                    {waUrl && (
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-primary"
-                      >
-                        <MessageCircle size={16} aria-hidden="true" />
-                        <span>{tr({ ar: 'كمّل محادثة واتساب', en: 'Follow up on WhatsApp' })}</span>
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                    >
-                      <RotateCcw size={15} aria-hidden="true" />
-                      <span>{tr({ ar: 'إرسال طلب جديد', en: 'Send another brief' })}</span>
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
