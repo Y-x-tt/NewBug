@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://newbug.pages.dev/sitemap.xml
+Sitemap: https://newbug-production.pages.dev/sitemap.xml

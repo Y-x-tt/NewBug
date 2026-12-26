@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, MessageCircle, Send, Mail } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage, type BiText } from '../i18n/LanguageContext';
+import { getMailtoUrl, getTelegramUrl, getWhatsAppUrl } from '../config/site';
 
 const navItems: { to: string; label: BiText }[] = [
   { to: '/', label: { ar: 'الرئيسية', en: 'Home' } },
@@ -20,6 +21,9 @@ export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const waUrl = getWhatsAppUrl(tr({ ar: 'مرحبًا NewBug، أرغب في مناقشة مشروع.', en: 'Hello NewBug, I would like to discuss a project.' }));
+  const tgUrl = getTelegramUrl();
+  const mailUrl = getMailtoUrl(tr({ ar: 'طلب مشروع جديد — NewBug', en: 'New Project Inquiry — NewBug' }));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -39,8 +43,8 @@ export const Navbar: React.FC = () => {
     <>
       <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
         <div className="container nav-inner">
-          <Link to="/" aria-label="NewBug Home">
-            <BrandLogo size={34} />
+          <Link to="/" aria-label="NewBug Home" className="nav-brand-link">
+            <BrandLogo size={32} />
           </Link>
 
           <nav aria-label={tr({ ar: 'التنقل الرئيسي', en: 'Primary navigation' })}>
@@ -108,7 +112,7 @@ export const Navbar: React.FC = () => {
               aria-controls="mobile-nav-drawer"
               onClick={() => setMenuOpen((o) => !o)}
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              {menuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
@@ -136,7 +140,7 @@ export const Navbar: React.FC = () => {
               exit={{ x: lang === 'ar' ? '-100%' : '100%' }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
                 <Link to="/" onClick={() => setMenuOpen(false)}>
                   <BrandLogo size={30} />
                 </Link>
@@ -146,7 +150,7 @@ export const Navbar: React.FC = () => {
                   onClick={() => setMenuOpen(false)}
                   aria-label={tr({ ar: 'إغلاق القائمة', en: 'Close menu' })}
                 >
-                  <X size={20} />
+                  <X size={19} />
                 </button>
               </div>
 
@@ -189,6 +193,26 @@ export const Navbar: React.FC = () => {
                   <span>{tr({ ar: 'ابدأ مشروعك الآن', en: 'Start a Project' })}</span>
                   <ArrowRight size={17} className="arrow-flip" aria-hidden="true" />
                 </Link>
+                <div className="drawer-contact-row" aria-label={tr({ ar: 'تواصل سريع', en: 'Quick contact' })}>
+                  {waUrl && (
+                    <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                      <MessageCircle size={15} color="var(--success)" />
+                      <span>WhatsApp</span>
+                    </a>
+                  )}
+                  {tgUrl && (
+                    <a href={tgUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                      <Send size={15} color="var(--blue)" />
+                      <span>Telegram</span>
+                    </a>
+                  )}
+                  {mailUrl && (
+                    <a href={mailUrl} className="btn btn-secondary btn-sm">
+                      <Mail size={15} color="#b79eff" />
+                      <span>{tr({ ar: 'إيميل', en: 'Email' })}</span>
+                    </a>
+                  )}
+                </div>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)', textAlign: 'center' }}>
                   {tr({ ar: 'مصر · السعودية · عملاء دوليون', en: 'Egypt · Saudi Arabia · International' })}
                 </p>

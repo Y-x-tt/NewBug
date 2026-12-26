@@ -26,12 +26,16 @@ interface InquiryPayload {
   turnstileToken?: unknown;
 }
 
-const json = (body: Record<string, unknown>, status = 200) =>
+const MAX_BODY_BYTES = 32 * 1024; // 32 KB strict request limit
+
+const json = (body: Record<string, unknown>, status = 200, extraHeaders?: Record<string, string>) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...(extraHeaders ?? {}),
     },
   });
 
@@ -40,30 +44,63 @@ const sanitize = (value: unknown, maxLen: number): string => {
   let cleaned = '';
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i);
-    if (
-      code >= 32 && code !== 127 ||
-      code === 9 || code === 10 || code === 13
-    ) {
+    if ((code >= 32 && code !== 127) || code === 9 || code === 10 || code === 13) {
       cleaned += value[i];
     }
   }
   return cleaned.trim().slice(0, maxLen);
 };
 
+export async function onRequestGet(): Promise<Response> {
+  return json({ ok: false, error: 'Method not allowed. Use POST.' }, 405, { Allow: 'POST' });
+}
+
+export async function onRequestOptions(): Promise<Response> {
+  return new Response(null, {
+    status: 405,
+    headers: {
+      Allow: 'POST',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
 
+  // Guard against oversized payloads before reading/parsing JSON
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return json({ ok: false, error: 'Request payload is too large.' }, 413);
+  }
+
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return json({ ok: false, error: 'Unable to read request body.' }, 400);
+  }
+
+  if (rawText.length > MAX_BODY_BYTES) {
+    return json({ ok: false, error: 'Request payload is too large.' }, 413);
+  }
+
   let raw: InquiryPayload;
   try {
-    raw = (await request.json()) as InquiryPayload;
+    raw = JSON.parse(rawText) as InquiryPayload;
   } catch {
     return json({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return json({ ok: false, error: 'Invalid request payload.' }, 400);
   }
 
   // Honeypot spam trap — silently drop bots without leaking signal
   const honeypot = sanitize(raw.website, 200);
   if (honeypot.length > 0) {
-    return json({ ok: true, referenceId: 'NB-FILTERED' }, 200);
+    return json({ ok: true, referenceId: 'NB-FILTERED', submittedAt: new Date().toISOString() }, 200);
   }
 
   // Optional Turnstile verification if secret is configured
@@ -72,17 +109,25 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (!token) {
       return json({ ok: false, error: 'Security verification required.' }, 400);
     }
-    const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
+    try {
+      const remoteIp = request.headers.get('CF-Connecting-IP') || '';
+      const params = new URLSearchParams({
         secret: env.TURNSTILE_SECRET_KEY,
         response: token,
-      }),
-    });
-    const verifyData = (await verifyRes.json()) as { success?: boolean };
-    if (!verifyData.success) {
-      return json({ ok: false, error: 'Security verification failed.' }, 403);
+      });
+      if (remoteIp) params.set('remoteip', remoteIp);
+
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params,
+      });
+      const verifyData = (await verifyRes.json()) as { success?: boolean };
+      if (!verifyData.success) {
+        return json({ ok: false, error: 'Security verification failed.' }, 403);
+      }
+    } catch {
+      return json({ ok: false, error: 'Security verification service unavailable.' }, 502);
     }
   }
 
@@ -111,10 +156,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return json({ ok: false, error: 'Project description must be at least 15 characters.' }, 400);
   }
 
+  const submittedAt = new Date().toISOString();
   const referenceId = `NB-${Date.now().toString(36).toUpperCase()}`;
   const record = {
     referenceId,
-    submittedAt: new Date().toISOString(),
+    submittedAt,
     name,
     email,
     phone,
@@ -146,6 +192,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   const summary = [
     `NewBug Inquiry (${referenceId})`,
+    `Submitted: ${submittedAt}`,
     `Name: ${name}`,
     `Email: ${email}`,
     `Phone/WhatsApp: ${phone}`,
@@ -165,7 +212,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     deliveries.push(
       env.INQUIRIES_KV.put(`inquiry:${referenceId}`, JSON.stringify(record), {
         expirationTtl: 60 * 60 * 24 * 180,
-      }).then(() => true)
+      })
+        .then(() => true)
+        .catch(() => false)
     );
   }
 
@@ -184,7 +233,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           subject: `[NewBug ${referenceId}] ${service} — ${name}`,
           text: summary,
         }),
-      }).then((res) => res.ok)
+      })
+        .then((res) => res.ok)
+        .catch(() => false)
     );
   }
 
@@ -197,7 +248,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           chat_id: env.TELEGRAM_CHAT_ID,
           text: summary,
         }),
-      }).then((res) => res.ok)
+      })
+        .then((res) => res.ok)
+        .catch(() => false)
     );
   }
 
@@ -211,5 +264,5 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     );
   }
 
-  return json({ ok: true, referenceId }, 200);
+  return json({ ok: true, referenceId, submittedAt }, 200);
 }

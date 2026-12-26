@@ -285,7 +285,7 @@ export const pricingPackages: PricingPackage[] = [
       ar: ['تصميم هوية بصرية كاملة', 'تحويل إلى PWA', 'خطة صيانة شهرية'],
       en: ['Full brand identity package', 'PWA installability', 'Ongoing maintenance plan'],
     },
-    relatedService: 'ui-ux-design',
+    relatedService: 'website-development',
   },
   {
     id: 'ecommerce',

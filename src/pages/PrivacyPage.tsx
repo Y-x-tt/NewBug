@@ -1,9 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { siteConfig, getMailtoUrl } from '../config/site';
 import { PageMeta } from '../components/PageMeta';
 
 export const PrivacyPage: React.FC = () => {
   const { tr } = useLanguage();
+  const mailUrl = getMailtoUrl(tr({ ar: 'طلب بخصوص بيانات الخصوصية — NewBug', en: 'Privacy Data Request — NewBug' }));
 
   return (
     <>
@@ -39,13 +42,13 @@ export const PrivacyPage: React.FC = () => {
               t: { ar: '1. البيانات التي يتم جمعها', en: '1. Information we collect' },
               b: {
                 ar: 'عند إرسال نموذج طلب مشروع، نطلب الاسم، البريد الإلكتروني، رقم التواصل، الدولة، ووصف المشروع فقط بهدف مراجعة الطلب والرد بعرض فني أو سعر مناسب. لا نطلب أرقام بطاقات بنكية أو كلمات مرور.',
-                en: 'When you submit a project request, we collect your name, email, phone/WhatsApp, country, and project description solely to prepare a relevant technical response or quote.',
+                en: 'When you submit a project request, we collect your name, email, phone/WhatsApp, country, and project description solely to prepare a relevant technical response or quote. We never ask for card numbers or passwords.',
               },
             },
             {
               t: { ar: '2. كيفية استخدام البيانات', en: '2. How information is used' },
               b: {
-                ar: 'تُستخدم البيانات حصريًا للتواصل معك بشأن مشروعك، ولا يتم بيعها أو مشاركتها مع أطراف تسويقية خارجية. يتم تمرير الطلب عبر خدمات الإرسال المُفعّلة من قِبَل مالك الموقع فقط (مثل Resend أو Telegram أو Cloudflare KV عند تهيئتها).',
+                ar: 'تُستخدم البيانات حصريًا للتواصل معك بشأن مشروعك، ولا يتم بيعها أو مشاركتها مع أطراف تسويقية خارجية. يتم تمرير الطلب عبر خدمات الإرسال المُفعّلة من قِبَل مالك الموقع فقط (مثل Resend أو Telegram أو Cloudflare KV عند تهيئتها على الاستضافة).',
                 en: 'Inquiry data is used solely to reply to your project request and is never sold to marketing brokers. Messages are forwarded strictly to the delivery channels configured by the site owner (such as Resend, Telegram, or Cloudflare KV).',
               },
             },
@@ -59,15 +62,8 @@ export const PrivacyPage: React.FC = () => {
             {
               t: { ar: '4. الأمان والحماية من السبام', en: '4. Security & spam protection' },
               b: {
-                ar: 'تُقدَّم الصفحات عبر اتصال HTTPS مع رؤوس أمان HTTP قياسية وتحقق من المدخلات على الواجهة والخادم وحقل Honeypot لمكافحة الرسائل الآلية المزعجة.',
-                en: 'Pages are served over HTTPS with standard HTTP security headers, client and server-side input validation, and honeypot spam protection.',
-              },
-            },
-            {
-              t: { ar: '5. حقوقك', en: '5. Your rights' },
-              b: {
-                ar: 'يمكنك طلب تحديث أو حذف بيانات استفسارك في أي وقت عبر قناة التواصل الرسمية المُعدّة للموقع بمجرد تفعيلها.',
-                en: 'You may request correction or deletion of any submitted inquiry details at any time through the site owner’s configured contact channel.',
+                ar: 'تُقدَّم الصفحات عبر اتصال HTTPS مع رؤوس أمان HTTP قياسية وسياسة أمان محتوى (CSP)، وتحقق من المدخلات على الواجهة والخادم، وحماية ضد الحمولات الكبيرة وحقل Honeypot لمكافحة الرسائل الآلية المزعجة.',
+                en: 'Pages are served over HTTPS with strict HTTP security headers and Content Security Policy (CSP), client and server-side input validation, payload size limits, and honeypot spam protection.',
               },
             },
           ].map((sec, idx) => (
@@ -76,6 +72,32 @@ export const PrivacyPage: React.FC = () => {
               <p style={{ color: 'var(--text-muted)', lineHeight: 1.8 }}>{tr(sec.b)}</p>
             </article>
           ))}
+
+          <article style={{ borderBottom: '1px solid var(--border)', paddingBottom: '1.6rem' }}>
+            <h2 style={{ fontSize: '1.3rem', marginBottom: '0.65rem' }}>
+              {tr({ ar: '5. حقوقك والتواصل بخصوص بياناتك', en: '5. Your rights & privacy contact' })}
+            </h2>
+            <p style={{ color: 'var(--text-muted)', lineHeight: 1.8 }}>
+              {tr({
+                ar: 'يمكنك طلب الاطلاع على بيانات استفسارك أو تصحيحها أو حذفها في أي وقت عبر مراسلتنا مباشرة على البريد الإلكتروني ',
+                en: 'You may request access, correction, or deletion of any submitted inquiry details at any time by emailing us at ',
+              })}
+              {mailUrl ? (
+                <a
+                  href={mailUrl}
+                  className="ltr-inline"
+                  style={{ color: 'var(--blue)', textDecoration: 'underline', overflowWrap: 'anywhere' }}
+                >
+                  {siteConfig.contact.email}
+                </a>
+              ) : null}
+              {tr({ ar: ' أو من خلال ', en: ' or via our ' })}
+              <Link to="/contact" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>
+                {tr({ ar: 'صفحة التواصل', en: 'Contact page' })}
+              </Link>
+              .
+            </p>
+          </article>
         </div>
       </section>
     </>

@@ -1,48 +1,33 @@
-# NewBug — Digital Agency Website (`newbug.pages.dev`)
+# NewBug — Digital Agency Website (`newbug-production.pages.dev`)
 
-Production-ready bilingual (Arabic default RTL + English LTR) website for **NewBug**, built with **React 19, TypeScript, Vite, Vanilla CSS, Framer Motion**, and **Cloudflare Pages Functions**.
+Production bilingual (Arabic default RTL + English LTR) website for **NewBug**, built with **React 19, TypeScript, Vite 8, Vanilla CSS, Framer Motion**, and **Cloudflare Pages Functions**.
 
-## Features Implemented
+## Key Features
 
-- **Bilingual RTL/LTR Engine**: Arabic default (`dir="rtl"`), English (`dir="ltr"`), persistent via `localStorage`, updating document metadata, headings, forms, and validation messages across all routes.
-- **Complete Multi-Page Structure**:
-  - `/` — Editorial Homepage with custom interactive Architecture Visual, Capabilities Marquee, Interactive Services Index, Featured Concept Demos, Why NewBug, Process Timeline (01–06), FAQ Accordion, and Final CTA.
-  - `/services` — Searchable & filterable 15-service catalog (6 core + 9 specialized) with business value, deliverables, related services, and direct quote CTAs.
-  - `/solutions` — Sector-tailored solutions (Startups, Restaurants & F&B, Medical Clinics, E-commerce, Companies).
-  - `/portfolio` & `/portfolio/:slug` — 5 clearly labeled internal **Concept Demos** with generated showcase visuals and full case study pages (no invented clients, reviews, or metrics).
-  - `/pricing` — 5 configurable scope-based packages with EGP / SAR / USD quote-currency toggle (no fabricated fixed prices or fake live FX).
-  - `/process` — Detailed 01–06 methodology with stage deliverables.
-  - `/about` — Honest studio philosophy and engineering principles.
-  - `/contact` — 3-step validated project inquiry wizard wired to `POST /api/inquiry` + configurable direct contact channels.
-  - `/privacy` — Bilingual privacy policy.
-- **Cloudflare Pages Backend (`functions/api/inquiry.ts`)**:
-  - Strict validation & sanitization + honeypot spam protection.
-  - Optional integrations: **Resend**, **Telegram Bot API**, **Cloudflare Turnstile**, and **Cloudflare KV**.
-  - Returns honest `503 NOT_CONFIGURED` if no server delivery destination is set (never fakes success).
-- **SEO & Security**: Dynamic metadata per route, `sitemap.xml`, `robots.txt`, JSON-LD Organization schema, OG banner, `_headers` (CSP + caching + security headers), and `_redirects`.
+- **Bilingual RTL/LTR Engine**: Arabic default (`dir="rtl"`), English (`dir="ltr"`), persistent via `localStorage`, updating document metadata, headings, forms, and validation messages across every route.
+- **Responsive Mobile-First Layout (320px–1280px+)**: Verified without horizontal overflow or clipped content in both Arabic (RTL) and English (LTR).
+- **Centralized Contact Configuration (`src/config/site.ts`)**: Single source of truth for WhatsApp, Telegram, Email, Instagram, and future social profiles (`facebookUrl`, `linkedinUrl`, `xUrl`, `githubUrl`), overridable via `VITE_*` env vars.
+- **Glassmorphic Animated Inquiry Card (`/contact`)**: 3-step wizard with floating labels, live brief completion meter, morphing submit button (idle → spinner → checkmark), and 3D card flip confirmation receipt on real server success (never fakes success on errors or unconfigured backends).
+- **Cloudflare Pages Backend (`functions/api/inquiry.ts`)**: Payload size limit (32 KB), sanitization, honeypot spam trap, optional Turnstile verification (`remoteip`), 405 handlers, `X-Content-Type-Options: nosniff`, and Resend / Telegram Bot API / KV delivery support.
+- **SEO, Performance & Security**: Dynamic route metadata, `sitemap.xml`, `robots.txt`, JSON-LD `Organization` with `contactPoint`/`sameAs`, optimized progressive images (`1200x675` / `1200x630` OG banner), route lazy-loading code splitting, and hardened `_headers` (HSTS, COOP, CORP, strict CSP).
 
-## Development
+## Development & Build
 
 ```bash
-npm install
+npm ci
 npm run dev
-```
-
-## Production Build
-
-```bash
+npm run lint
 npm run build
 npm run preview
 ```
 
-## Deploy to Cloudflare Pages (`newbug.pages.dev`)
+## Deploy to Cloudflare Pages (`newbug-production.pages.dev`)
 
-1. Connect the repository to Cloudflare Pages (or deploy with `npx wrangler pages deploy dist --project-name=newbug`).
+1. Production branch: `newbug-production`.
 2. Build command: `npm run build` | Output directory: `dist`.
-3. Configure optional **Frontend** environment variables (see `.env.example`):
-   - `VITE_CONTACT_EMAIL`, `VITE_WHATSAPP_NUMBER`, `VITE_TELEGRAM_HANDLE`, social URLs.
-4. Configure at least one **Server Secret** (under Cloudflare Pages > Settings > Environment variables, **never** prefixed with `VITE_`):
-   - Resend: `RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`
-   - Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
-   - Optional KV binding: `INQUIRIES_KV` (see `wrangler.toml`)
-   - Optional anti-bot: `TURNSTILE_SECRET_KEY`
+3. Optional **Frontend** overrides (see `.env.example`): `VITE_CONTACT_EMAIL`, `VITE_WHATSAPP_NUMBER`, `VITE_TELEGRAM_HANDLE`, `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL`, `VITE_LINKEDIN_URL`, `VITE_X_URL`, `VITE_GITHUB_URL`, `VITE_TURNSTILE_SITE_KEY`.
+4. Required **Server Secrets** for live `/api/inquiry` delivery (Cloudflare Pages → Settings → Environment variables, **never** prefixed with `VITE_`):
+   - **Resend**: `RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`
+   - **Telegram**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+   - **Optional KV Binding**: `INQUIRIES_KV` (see `wrangler.toml`)
+   - **Optional Turnstile**: `TURNSTILE_SECRET_KEY` (paired with `VITE_TURNSTILE_SITE_KEY`)
