@@ -207,8 +207,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     .join('\n');
 
   const deliveries: Promise<boolean>[] = [];
+  const channelNames: Array<'kv' | 'email' | 'telegram'> = [];
 
   if (hasKv && env.INQUIRIES_KV) {
+    channelNames.push('kv');
     deliveries.push(
       env.INQUIRIES_KV.put(`inquiry:${referenceId}`, JSON.stringify(record), {
         expirationTtl: 60 * 60 * 24 * 180,
@@ -219,6 +221,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   if (hasResend) {
+    channelNames.push('email');
     deliveries.push(
       fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -240,6 +243,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   if (hasTelegram) {
+    channelNames.push('telegram');
     deliveries.push(
       fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: 'POST',
@@ -255,7 +259,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   const results = await Promise.allSettled(deliveries);
-  const anySucceeded = results.some((r) => r.status === 'fulfilled' && r.value === true);
+  const channels = { kv: false, email: false, telegram: false };
+  results.forEach((r, idx) => {
+    if (r.status === 'fulfilled' && r.value === true) {
+      channels[channelNames[idx]] = true;
+    }
+  });
+  const anySucceeded = channels.kv || channels.email || channels.telegram;
 
   if (!anySucceeded) {
     return json(
@@ -264,5 +274,5 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     );
   }
 
-  return json({ ok: true, referenceId, submittedAt }, 200);
+  return json({ ok: true, referenceId, submittedAt, channels }, 200);
 }

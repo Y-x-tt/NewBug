@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, ArrowUpRight, Globe2, Shield, Sparkles } from 'lucide-react';
@@ -12,6 +12,13 @@ import { HeroArchitectureVisual } from '../components/HeroArchitectureVisual';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { FinalCta } from '../components/FinalCta';
+import { HeroConstellation } from '../components/motion/HeroConstellation';
+import { MagneticButton } from '../components/motion/MagneticButton';
+import { TiltCard } from '../components/motion/TiltCard';
+
+const MotionLab = lazy(() =>
+  import('../components/motion/MotionLab').then((m) => ({ default: m.MotionLab }))
+);
 
 const capabilities = [
   { ar: 'تطوير المواقع والتطبيقات', en: 'Web Development' },
@@ -49,6 +56,7 @@ export const HomePage: React.FC = () => {
 
       {/* HERO SECTION */}
       <section className="hero">
+        <HeroConstellation />
         <div className="container">
           <div className="hero-grid">
             <div>
@@ -73,10 +81,17 @@ export const HomePage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
-                {tr({
-                  ar: 'بنحوّل أفكارك لحلول رقمية تصنع فرق حقيقي في شغلك.',
-                  en: 'Digital experiences engineered to move your business forward.',
-                })}
+                {lang === 'ar' ? (
+                  <>
+                    بنحوّل أفكارك لحلول رقمية{' '}
+                    <span className="hero-title-gradient">تصنع فرق حقيقي</span> في شغلك.
+                  </>
+                ) : (
+                  <>
+                    Digital experiences{' '}
+                    <span className="hero-title-gradient">engineered to move</span> your business forward.
+                  </>
+                )}
               </motion.h1>
 
               <motion.p
@@ -97,13 +112,18 @@ export const HomePage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.24 }}
               >
-                <Link to="/contact" className="btn btn-primary btn-lg">
-                  <span>{tr({ ar: 'ابدأ مشروعك', en: 'Start a Project' })}</span>
-                  <ArrowRight size={18} className="arrow-flip" aria-hidden="true" />
-                </Link>
-                <Link to="/services" className="btn btn-secondary btn-lg">
-                  {tr({ ar: 'استكشف الخدمات', en: 'Explore Services' })}
-                </Link>
+                <MagneticButton>
+                  <Link to="/contact" className="btn btn-primary btn-lg">
+                    <span>{tr({ ar: 'ابدأ مشروعك', en: 'Start a Project' })}</span>
+                    <ArrowRight size={18} className="arrow-flip" aria-hidden="true" />
+                  </Link>
+                </MagneticButton>
+                <MagneticButton>
+                  <Link to="/portfolio#motion-lab" className="btn btn-secondary btn-lg">
+                    <Sparkles size={17} aria-hidden="true" />
+                    <span>{tr({ ar: 'جرّب مختبر الحركة', en: 'Explore Motion Lab' })}</span>
+                  </Link>
+                </MagneticButton>
               </motion.div>
 
               <motion.div
@@ -137,7 +157,9 @@ export const HomePage: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
             >
-              <HeroArchitectureVisual />
+              <TiltCard maxTilt={4.5} glare={false}>
+                <HeroArchitectureVisual />
+              </TiltCard>
             </motion.div>
           </div>
         </div>
@@ -306,6 +328,7 @@ export const HomePage: React.FC = () => {
                 delay={idx * 0.07}
                 className={project.featuredWide ? 'portfolio-card featured-wide' : 'portfolio-card'}
               >
+                <TiltCard maxTilt={4} className="portfolio-tilt-inner">
                 <Link
                   to={`/portfolio/${project.slug}`}
                   className="portfolio-media"
@@ -353,14 +376,49 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </div>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* WHY NEWBUG */}
+      {/* INTERACTIVE MOTION LAB TEASER */}
       <section className="section">
+        <div className="container">
+          <div className="section-head-split">
+            <Reveal>
+              <div className="section-eyebrow">
+                {tr({ ar: 'مختبر الحركة والتفاعل', en: 'Interactive Motion Lab' })}
+              </div>
+              <h2 className="section-title">
+                {tr({
+                  ar: 'حركات شغّالة قدامك — وتقدر تطلبها في موقعك.',
+                  en: 'Live animations you can test — and add to your site.',
+                })}
+              </h2>
+              <p className="section-subtitle">
+                {tr({
+                  ar: 'جرّب خزنة الـ OTP بعجلتها الدوّارة، كارت الـ 3D Flip الزجاجي، والرسوم البيانية الحية. على الكمبيوتر هتشوف كل التأثيرات الكاملة، وعلى الموبايل نسخة خفيفة وسريعة.',
+                  en: 'Test our Vault OTP dial, 3D glass flip card, and living exact-ratio charts. Rich pointer & 3D effects run on desktop; lighter smooth motion runs on mobile.',
+                })}
+              </p>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <Link to="/portfolio#motion-lab" className="btn btn-secondary">
+                <span>{tr({ ar: 'افتح المختبر كاملًا (6 تجارب)', en: 'Open Full Lab (6 Demos)' })}</span>
+                <ArrowRight size={16} className="arrow-flip" aria-hidden="true" />
+              </Link>
+            </Reveal>
+          </div>
+          <Suspense fallback={<div className="route-loader" />}>
+            <MotionLab compact />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* WHY NEWBUG */}
+      <section className="section section-alt">
         <div className="container">
           <Reveal>
             <div style={{ maxWidth: '64ch', marginBottom: 'clamp(2.2rem, 4.5vw, 3.5rem)' }}>
@@ -391,7 +449,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* PROCESS TIMELINE (01 — 06) */}
-      <section className="section section-alt">
+      <section className="section">
         <div className="container">
           <div className="section-head-split">
             <Reveal>
@@ -429,7 +487,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* FAQ PREVIEW */}
-      <section className="section">
+      <section className="section section-alt">
         <div className="container" style={{ maxWidth: '900px' }}>
           <Reveal>
             <div style={{ marginBottom: '2.5rem' }}>

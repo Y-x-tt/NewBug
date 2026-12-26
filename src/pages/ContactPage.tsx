@@ -103,6 +103,15 @@ const VALID_PACKAGES = new Set([
   'optimization',
 ]);
 
+const EFFECT_LABELS: Record<string, string> = {
+  'vault-otp': 'Bank Vault OTP Dial',
+  'glass-flip': 'Glassmorphic Card Flip & Morph Button',
+  'living-charts': 'Living Animated Charts',
+  'glass-tabs': 'Glassy Navigation Tabs V5',
+  'bento-tilt': '3D Spotlight Bento Cards',
+  'kinetic-lab': 'Kinetic Cipher Text & Magnetic Dock',
+};
+
 export const ContactPage: React.FC = () => {
   const { tr } = useLanguage();
   const [params] = useSearchParams();
@@ -121,6 +130,8 @@ export const ContactPage: React.FC = () => {
   const [form, setForm] = useState<FormState>(() => {
     const svc = params.get('service') || '';
     const pkg = params.get('package') || '';
+    const effect = params.get('effect') || '';
+    const effectLabel = EFFECT_LABELS[effect];
     return {
       name: '',
       email: '',
@@ -132,7 +143,7 @@ export const ContactPage: React.FC = () => {
       currency: initialCurrency(params.get('currency')),
       description: '',
       deadline: '',
-      requirements: '',
+      requirements: effectLabel ? `Requested animation: ${effectLabel}` : '',
       website: '',
       turnstileToken: '',
     };
@@ -145,12 +156,18 @@ export const ContactPage: React.FC = () => {
     const svc = params.get('service');
     const pkg = params.get('package');
     const cur = params.get('currency');
-    if (svc || pkg || cur) {
+    const effect = params.get('effect') || '';
+    const effectLabel = EFFECT_LABELS[effect];
+    if (svc || pkg || cur || effectLabel) {
       setForm((prev) => ({
         ...prev,
         service: svc && VALID_SERVICES.has(svc) ? svc : prev.service,
         projectType: pkg && VALID_PACKAGES.has(pkg) ? pkg : prev.projectType,
         currency: cur ? initialCurrency(cur) : prev.currency,
+        requirements:
+          effectLabel && !prev.requirements.includes(effectLabel)
+            ? [prev.requirements, `Requested animation: ${effectLabel}`].filter(Boolean).join('\n')
+            : prev.requirements,
       }));
     }
   }
@@ -473,6 +490,7 @@ export const ContactPage: React.FC = () => {
 
   const isFlipped = phase === 'flipped';
   const isBusy = phase === 'submitting' || phase === 'success_tick';
+  const selectedEffectLabel = EFFECT_LABELS[params.get('effect') || ''];
 
   const packageLabels: Record<string, string> = {
     starter: 'Starter Website',
@@ -576,6 +594,20 @@ export const ContactPage: React.FC = () => {
                   </div>
 
                   <form onSubmit={handleSubmit} noValidate>
+                    {selectedEffectLabel && (
+                      <div
+                        className="ml-tier-banner"
+                        style={{ marginBottom: '1rem', fontSize: '0.82rem' }}
+                      >
+                        <Sparkles size={14} color="#b79eff" aria-hidden="true" />
+                        <span>
+                          {tr({
+                            ar: `تأثير الحركة المختار: ${selectedEffectLabel}`,
+                            en: `Selected animation: ${selectedEffectLabel}`,
+                          })}
+                        </span>
+                      </div>
+                    )}
                     {/* Honeypot anti-spam field */}
                     <div className="sr-only" aria-hidden="true">
                       <label htmlFor="nb-website">Website</label>

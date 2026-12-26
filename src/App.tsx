@@ -5,6 +5,8 @@ import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
+import { ScrollProgressBar } from './components/motion/ScrollProgressBar';
+import { CursorSpotlight } from './components/motion/CursorSpotlight';
 
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
 const SolutionsPage = lazy(() => import('./pages/SolutionsPage').then((m) => ({ default: m.SolutionsPage })));
@@ -40,6 +42,8 @@ const AppShell: React.FC = () => {
       <a href="#main-content" className="skip-link">
         {tr({ ar: 'تخطّي إلى المحتوى الرئيسي', en: 'Skip to main content' })}
       </a>
+      <ScrollProgressBar />
+      <CursorSpotlight />
       <ScrollToTop />
       <Navbar />
       <main id="main-content">

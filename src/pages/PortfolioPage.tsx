@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -6,6 +6,11 @@ import { caseStudies, portfolioCategories, type PortfolioCategory } from '../dat
 import { PageMeta } from '../components/PageMeta';
 import { Reveal } from '../components/Reveal';
 import { FinalCta } from '../components/FinalCta';
+import { TiltCard } from '../components/motion/TiltCard';
+
+const MotionLab = lazy(() =>
+  import('../components/motion/MotionLab').then((m) => ({ default: m.MotionLab }))
+);
 
 export const PortfolioPage: React.FC = () => {
   const { tr } = useLanguage();
@@ -50,6 +55,34 @@ export const PortfolioPage: React.FC = () => {
 
       <section className="section">
         <div className="container">
+          <Reveal>
+            <div style={{ marginBottom: 'clamp(2rem, 4vw, 3rem)', maxWidth: '64ch' }}>
+              <div className="section-eyebrow">
+                {tr({ ar: 'مختبر الحركة التفاعلي — 6 نماذج حية', en: 'Interactive Motion Lab — 6 Live Demos' })}
+              </div>
+              <h2 className="section-title">
+                {tr({
+                  ar: 'جرّب الأنيميشن بنفسك وشوف نقدر نبني لك إيه.',
+                  en: 'Try the animations live — ready to ship inside your website.',
+                })}
+              </h2>
+              <p className="section-subtitle">
+                {tr({
+                  ar: 'كل تجربة هنا متاحة للتنفيذ المخصص بهوية وألوان مشروعك (مواقع شركات، متاجر، لوحات تحكم، وصفحات تسجيل دخول).',
+                  en: 'Every interaction below can be customized with your brand palette and embedded into your website, store, or SaaS dashboard.',
+                })}
+              </p>
+            </div>
+          </Reveal>
+
+          <Suspense fallback={<div className="route-loader" />}>
+            <MotionLab />
+          </Suspense>
+        </div>
+      </section>
+
+      <section className="section section-alt">
+        <div className="container">
           <div className="filter-bar" role="tablist" aria-label={tr({ ar: 'تصفية الأعمال', en: 'Filter portfolio' })}>
             {portfolioCategories.map((cat) => (
               <button
@@ -76,6 +109,7 @@ export const PortfolioPage: React.FC = () => {
                     : 'portfolio-card'
                 }
               >
+                <TiltCard maxTilt={4} className="portfolio-tilt-inner">
                 <Link
                   to={`/portfolio/${project.slug}`}
                   className="portfolio-media"
@@ -122,6 +156,7 @@ export const PortfolioPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
