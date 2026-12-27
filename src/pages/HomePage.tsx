@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, ArrowUpRight, Globe2, Shield, Sparkles } from 'lucide-react';
@@ -19,6 +19,52 @@ import { TiltCard } from '../components/motion/TiltCard';
 const MotionLab = lazy(() =>
   import('../components/motion/MotionLab').then((m) => ({ default: m.MotionLab }))
 );
+
+const MOBILE_TOUCH_QUERY = '(max-width: 767px) and (hover: none) and (pointer: coarse)';
+
+const MotionLabDeferred: React.FC = () => {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const isMobileTouch =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(MOBILE_TOUCH_QUERY).matches;
+  const [shouldLoad, setShouldLoad] = useState(() => !isMobileTouch);
+
+  useEffect(() => {
+    if (shouldLoad) return;
+
+    const host = hostRef.current;
+    if (!host || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          setShouldLoad(true);
+        }
+      },
+      { rootMargin: '900px 0px' }
+    );
+
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <div ref={hostRef} className="motion-lab-deferred">
+      {shouldLoad ? (
+        <Suspense fallback={<div className="route-loader" role="status" />}>
+          <MotionLab compact />
+        </Suspense>
+      ) : (
+        <div className="motion-lab-deferred-placeholder" aria-hidden="true" />
+      )}
+    </div>
+  );
+};
 
 const capabilities = [
   { ar: 'تطوير المواقع والتطبيقات', en: 'Web Development' },
@@ -411,9 +457,7 @@ export const HomePage: React.FC = () => {
               </Link>
             </Reveal>
           </div>
-          <Suspense fallback={<div className="route-loader" />}>
-            <MotionLab compact />
-          </Suspense>
+          <MotionLabDeferred />
         </div>
       </section>
 

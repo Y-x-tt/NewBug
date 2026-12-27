@@ -3860,3 +3860,53 @@ html[dir='rtl'] .scroll-progress-bar {
     transform: none;
   }
 }
+
+/* Mobile-only rendering refinements; desktop presentation stays unchanged. */
+@media (max-width: 767px) and (hover: none) and (pointer: coarse) {
+  /* Keep the subtle grain without running the full-screen SVG turbulence filter. */
+  body::before {
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(245, 246, 252, 0.55) 0.35px, transparent 0.6px),
+      radial-gradient(circle at 75% 75%, rgba(245, 246, 252, 0.35) 0.3px, transparent 0.55px);
+    background-size: 4px 4px, 5px 5px;
+  }
+
+  /* Preserve the ambient light while reducing large blur surfaces and perpetual motion. */
+  .hero-orb {
+    filter: blur(30px);
+    animation: none;
+  }
+
+  .inquiry-orb {
+    filter: blur(24px);
+  }
+
+  .site-header.scrolled {
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .mobile-drawer-backdrop {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .inquiry-face {
+    backdrop-filter: blur(8px) saturate(125%);
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+  }
+
+  .concept-tag {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .ml-compact-tabs {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .motion-lab-deferred-placeholder {
+    min-height: 2rem;
+  }
+}
